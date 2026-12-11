@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { SITE_CONTENT, Language } from './data/content';
+import { HeroZoom, Marquee, ScrollBar, ScrubText } from './components/Motion';
 
 const EMAIL = 'blackfinorca@gmail.com';
 const C = SITE_CONTENT;
@@ -55,6 +56,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-[15px] leading-snug">
+      <ScrollBar />
       {/* top bar */}
       <header className="fixed top-0 inset-x-0 z-20 grid grid-cols-3 items-center px-5 md:px-8 h-14 text-xs bg-paper/80 backdrop-blur">
         <a href="#top" className="tracking-[0.4em] font-medium text-sm">bfo/</a>
@@ -70,15 +72,17 @@ export default function App() {
 
       <main>
         {/* hero */}
-        <section id="top" className="min-h-screen px-5 md:px-8 flex flex-col justify-end pb-24 pt-24">
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.2, 0.7, 0.2, 1] }}
-            className="font-light leading-[0.85] tracking-[-0.06em] text-[clamp(5rem,26vw,24rem)] -ml-[0.04em]"
-          >
-            {t(C.headline.word)}
-          </motion.h1>
+        <section id="top" className="relative min-h-screen px-5 md:px-8 flex flex-col justify-end pb-24 pt-24">
+          <HeroZoom>
+            <motion.h1
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: [0.2, 0.7, 0.2, 1] }}
+              className="font-light leading-[0.85] tracking-[-0.06em] text-[clamp(5rem,26vw,24rem)] -ml-[0.04em]"
+            >
+              {t(C.headline.word)}
+            </motion.h1>
+          </HeroZoom>
           <div className="rule mt-2" />
           <p className="text-4xl md:text-5xl font-light mt-3">{t(C.headline.sub)}</p>
           <p className="text-xs mt-8 max-w-xs">{t(C.headline.descriptor)}</p>
@@ -91,9 +95,7 @@ export default function App() {
             <br />
             {tt('Kyoto · independent machiya owners', '京都 · 町家オーナーのために')}
           </p>
-          <Reveal>
-            <p className="text-xl md:text-2xl md:text-right leading-snug">{t(C.intro)}</p>
-          </Reveal>
+          <ScrubText text={t(C.intro)} className="text-2xl md:text-4xl md:text-right leading-tight tracking-[-0.03em]" />
         </section>
 
         {/* index */}
@@ -109,6 +111,8 @@ export default function App() {
             </a>
           ))}
         </nav>
+
+        <Marquee text={tt('628,864 reviews', '628,864件のレビュー')} />
 
         {/* numbers */}
         <Heading id="numbers">{tt('In numbers', '数字で見る')}</Heading>
@@ -134,16 +138,22 @@ export default function App() {
           ))}
         </section>
 
+        <Marquee text={tt('Kyoto machiya', '京都の町家')} direction={-1} />
+
         {/* reports */}
         <Heading id="reports" count={`(${reports.length})`}>{tt('Reports', 'レポート')}</Heading>
         <div className="rule">{renderOffers(reports, 1)}</div>
+
+        <Marquee text={tt('Know your price', '適正価格を知る')} />
 
         {/* services */}
         <Heading id="services" count={`(${services.length})`}>{tt('Services', 'サービス')}</Heading>
         <div className="rule">{renderOffers(services, reports.length + 1)}</div>
 
         {/* contact */}
-        <section id="contact" className="scroll-mt-16 dots mt-32 px-5 md:px-8 pt-24 pb-16">
+        <Marquee text={tt("Let's talk", 'ご相談ください')} direction={-1} />
+
+        <section id="contact" className="relative scroll-mt-16 dots mt-16 px-5 md:px-8 pt-24 pb-16">
           <div className="grid grid-cols-[4rem_1fr] md:grid-cols-[33%_1fr] gap-y-10 text-3xl md:text-6xl font-light tracking-[-0.04em] leading-[1.05]">
             <span className="text-2xl md:text-5xl">E</span>
             <div>
