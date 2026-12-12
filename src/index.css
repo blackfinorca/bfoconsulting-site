@@ -22,15 +22,25 @@
   }
   a { color: inherit; text-decoration: none; }
   ::selection { background: var(--color-link); color: var(--color-paper); }
-  :focus-visible { outline: 1px solid var(--color-link); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--color-link); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
 }
 
 @layer components {
-  .lnk { color: var(--color-link); }
-  .lnk:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .lnk { color: var(--color-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .lnk:hover { text-decoration-thickness: 2px; }
   .rule { border-top: 1px solid var(--color-ink); }
   .dots { border-top: 1px dotted var(--color-ink); }
+}
+
+/* Japanese: no negative tracking, looser lines, phrase-aware breaks, Noto first. */
+html:lang(ja) body { font-family: 'Noto Sans JP', var(--font-sans); word-break: auto-phrase; }
+html:lang(ja) * { letter-spacing: 0 !important; }
+html:lang(ja) p, html:lang(ja) li { line-height: 1.6; }
+html:lang(ja) p.text-sm, html:lang(ja) p.text-xs { line-height: 1.8; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header { background: var(--color-paper) !important; backdrop-filter: none !important; }
 }

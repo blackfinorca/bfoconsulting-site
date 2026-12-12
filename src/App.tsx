@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useEffect, useState } from 'react';
+import { motion, MotionConfig } from 'motion/react';
 import { SITE_CONTENT, Language } from './data/content';
 import { HeroZoom, Marquee, ScrollBar, ScrubText } from './components/Motion';
 
@@ -21,12 +21,15 @@ const Reveal = ({ children, className = '' }: { children: React.ReactNode; class
 const Heading = ({ id, children, count }: { id: string; children: React.ReactNode; count?: string }) => (
   <div id={id} className="scroll-mt-16 px-5 md:px-8 pt-32 pb-6 flex items-baseline justify-between">
     <h2 className="text-4xl md:text-5xl font-light">{children}</h2>
-    {count && <span className="text-xs">{count}</span>}
+    {count && <span className="text-sm">{count}</span>}
   </div>
 );
 
 export default function App() {
   const [lang, setLang] = useState<Language>('en');
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   const t = (b: { en: string; ja: string }) => b[lang];
   const tt = (en: string, ja: string) => (lang === 'ja' ? ja : en);
   const mail = (subject: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;
@@ -40,12 +43,12 @@ export default function App() {
         <div className="dots grid md:grid-cols-[6rem_1.2fr_1fr_12rem] gap-x-8 gap-y-4 px-5 md:px-8 py-10">
           <span className="text-xs pt-2">{String(startAt + i).padStart(2, '0')}</span>
           <div>
-            <h3 className="text-2xl md:text-3xl font-light tracking-[-0.03em]">{t(o.title)}</h3>
+            <h3 className="text-2xl md:text-3xl font-normal tracking-[-0.03em]">{t(o.title)}</h3>
             <p className="mt-3 text-sm max-w-md">{t(o.description)}</p>
           </div>
-          <p className="text-xl md:text-2xl font-light tracking-[-0.03em] md:pt-1">{t(o.figure)}</p>
+          <p className="text-xl md:text-2xl font-normal tracking-[-0.03em] md:pt-1">{t(o.figure)}</p>
           <a
-            className="lnk text-xl md:text-right"
+            className="lnk text-xl md:text-right inline-flex items-center min-h-11 md:justify-end"
             href={mail(`${o.kind === 'report' ? 'Order' : 'Enquiry'}: ${o.title.en}`)}
           >
             ↘ {o.kind === 'report' ? tt('Order', '注文する') : tt('Enquire', '問い合わせる')}
@@ -55,22 +58,31 @@ export default function App() {
     ));
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen text-[15px] leading-snug">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-40 focus:bg-paper focus:px-3 focus:py-2"
+      >
+        {tt('Skip to content', '本文へスキップ')}
+      </a>
       <ScrollBar />
       {/* top bar */}
-      <header className="fixed top-0 inset-x-0 z-20 grid grid-cols-3 items-center px-5 md:px-8 h-14 text-xs bg-paper/80 backdrop-blur">
-        <a href="#top" className="tracking-[0.4em] font-medium text-sm">bfo/</a>
-        <a href="#contact" className="lnk justify-self-center">{tt('CONTACT', 'お問い合わせ')}</a>
+      <header className="site-header fixed top-0 inset-x-0 z-20 flex items-center justify-between gap-3 px-5 md:px-8 h-14 text-sm bg-paper/80 backdrop-blur">
+        <a href="#top" className="inline-flex items-center min-h-11 tracking-[0.4em] font-medium">bfo/</a>
+        <nav aria-label={tt('Main', 'メイン')}>
+          <a href="#contact" className="lnk inline-flex items-center min-h-11 px-2">{tt('Contact', 'お問い合わせ')}</a>
+        </nav>
         <button
           onClick={() => setLang(lang === 'en' ? 'ja' : 'en')}
-          className="justify-self-end cursor-pointer uppercase"
-          aria-label="Switch language"
+          className="inline-flex items-center min-h-11 px-2 cursor-pointer whitespace-nowrap"
+          aria-label={lang === 'en' ? 'Switch to Japanese' : '英語に切り替える'}
         >
           {lang === 'en' ? 'EN / 日本語' : '日本語 / EN'}
         </button>
       </header>
 
-      <main>
+      <main id="main">
         {/* hero */}
         <section id="top" className="relative min-h-screen px-5 md:px-8 flex flex-col justify-end pb-24 pt-24">
           <HeroZoom>
@@ -85,12 +97,12 @@ export default function App() {
           </HeroZoom>
           <div className="rule mt-2" />
           <p className="text-4xl md:text-5xl font-light mt-3">{t(C.headline.sub)}</p>
-          <p className="text-xs mt-8 max-w-xs">{t(C.headline.descriptor)}</p>
+          <p className="text-sm mt-8 max-w-sm">{t(C.headline.descriptor)}</p>
         </section>
 
         {/* intro */}
         <section className="px-5 md:px-8 py-32 grid md:grid-cols-2 gap-16 items-end">
-          <p className="text-xs leading-relaxed max-w-[16rem]">
+          <p className="text-sm leading-relaxed max-w-[16rem]">
             BFO Consulting
             <br />
             {tt('Kyoto · independent machiya owners', '京都 · 町家オーナーのために')}
@@ -99,7 +111,7 @@ export default function App() {
         </section>
 
         {/* index */}
-        <nav className="px-5 md:px-8 pb-32 grid grid-cols-3 md:ml-[33%] md:w-[67%] gap-4 text-2xl md:text-4xl font-light">
+        <nav aria-label={tt('Sections', 'セクション')} className="px-5 md:px-8 pb-32 grid grid-cols-3 md:ml-[33%] md:w-[67%] gap-4 text-2xl md:text-4xl font-light">
           {[
             ['#numbers', tt('In\nnumbers', '数字で\n見る')],
             ['#reports', tt('Reports\n(4)', 'レポート\n(4)')],
@@ -121,7 +133,7 @@ export default function App() {
             <Reveal key={s.stat}>
               <div className="dots grid md:grid-cols-[24rem_1fr_1.2fr] gap-x-8 gap-y-2 px-5 md:px-8 py-8">
                 <span className="text-4xl md:text-6xl font-light tracking-[-0.05em] leading-none">{s.stat}</span>
-                <span className="text-xs md:pt-2">{t(s.label)}</span>
+                <span className="text-sm md:pt-2">{t(s.label)}</span>
                 <span className="md:text-lg">{t(s.detail)}</span>
               </div>
             </Reveal>
@@ -159,19 +171,20 @@ export default function App() {
             <div>
               {tt('Where does your house stand?', 'あなたの町家の現在地は？')}
               <br />
-              <a className="lnk" href={mail('BFO Consulting Inquiry')}>↘ {EMAIL}</a>
+              <a className="lnk break-all md:break-normal" href={mail('BFO Consulting Inquiry')}>↘ {EMAIL}</a>
             </div>
             <span className="text-2xl md:text-5xl">A</span>
             <div>{tt('Kyoto, Japan', '日本、京都')}</div>
             <span className="text-2xl md:text-5xl">N</span>
-            <p className="text-xs tracking-normal leading-relaxed max-w-md font-normal">{t(C.notice)}</p>
+            <p className="text-sm tracking-normal leading-relaxed max-w-md font-normal">{t(C.notice)}</p>
           </div>
-          <div className="flex justify-between items-end mt-24 text-xs">
+          <div className="flex justify-between items-end mt-24 text-sm">
             <span>©{new Date().getFullYear()} BFO Consulting</span>
-            <a href="#top" className="text-3xl" aria-label="Back to top">↑</a>
+            <a href="#top" className="inline-flex items-center justify-center min-h-11 min-w-11 text-3xl" aria-label={tt('Back to top', 'ページの先頭へ')}>↑</a>
           </div>
         </section>
       </main>
     </div>
+    </MotionConfig>
   );
 }

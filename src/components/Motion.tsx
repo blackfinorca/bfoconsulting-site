@@ -10,8 +10,10 @@ import {
 
 /** Thin progress line across the top of the page. */
 export function ScrollBar() {
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  if (reduce) return null;
   return (
     <motion.div
       style={{ scaleX }}
@@ -56,10 +58,18 @@ export function Marquee({ text, direction = 1 }: { text: string; direction?: 1 |
   );
 }
 
+/** Words for English (with trailing space kept); phrase-sized segments for Japanese. */
+function splitWords(text: string): string[] {
+  if (/\s/.test(text)) return text.split(/\s+/).map((w, i, a) => (i < a.length - 1 ? w + '\u00a0' : w));
+  const Seg = (Intl as any).Segmenter;
+  if (Seg) return Array.from(new Seg('ja', { granularity: 'word' }).segment(text), (x: any) => x.segment as string);
+  return Array.from(text);
+}
+
 function Word({ word, range, progress }: { word: string; range: [number, number]; progress: MotionValue<number> }) {
-  const opacity = useTransform(progress, range, [0.12, 1]);
+  const opacity = useTransform(progress, range, [0.45, 1]);
   return (
-    <motion.span style={{ opacity }} className="inline-block mr-[0.28em]">
+    <motion.span style={{ opacity }} aria-hidden="true" className="inline-block">
       {word}
     </motion.span>
   );
@@ -70,11 +80,12 @@ export function ScrubText({ text, className = '' }: { text: string; className?: 
   const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] });
-  // Japanese has no spaces: split per character instead.
-  const words = /\s/.test(text) ? text.split(/\s+/) : Array.from(text);
+  const words = splitWords(text);
   if (reduce) return <p className={className}>{text}</p>;
   return (
-    <p ref={ref} className={className} aria-label={text}>
+    <p ref={ref} className={className}>
+      {/* Screen readers get the whole sentence; the animated words are hidden from them. */}
+      <span className="sr-only">{text}</span>
       {words.map((w, i) => {
         const start = i / words.length;
         const end = Math.min(1, start + 1.5 / words.length);
