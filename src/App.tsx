@@ -179,7 +179,7 @@ export default function App() {
             <p className="text-sm tracking-normal leading-relaxed max-w-md font-normal">{t(C.notice)}</p>
           </div>
           <div className="flex justify-between items-end mt-24 text-sm">
-            <span>©{new Date().getFullYear()} BFO Consulting</span>
+            <span>©{new Date().getFullYear()} BFO Consulting · <a className="lnk" href="/privacy/">{tt('Privacy notice', 'プライバシー通知')}</a></span>
             <a href="#top" className="inline-flex items-center justify-center min-h-11 min-w-11 text-3xl" aria-label={tt('Back to top', 'ページの先頭へ')}>↑</a>
           </div>
         </section>
